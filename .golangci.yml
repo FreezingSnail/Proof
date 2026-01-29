@@ -1,0 +1,101 @@
+run:
+  timeout: 5m
+  tests: true
+  skip-dirs:
+    - testdata
+  skip-files:
+    - ".*\\.gen\\.go"
+
+output:
+  format: colored-line-number
+  sort-results: true
+
+linters:
+  enable:
+    # ---- Correctness ----
+    - govet
+    - errcheck
+    - staticcheck
+    - ineffassign
+    - typecheck
+    - unused
+
+    # ---- Bugs / gotchas ----
+    - bodyclose
+    - nilerr
+    - rowserrcheck
+    - sqlclosecheck
+
+    # ---- Code quality ----
+    - revive
+    - gosimple
+    - unconvert
+    - whitespace
+
+    # ---- Style (low noise) ----
+    - gofmt
+    - goimports
+
+  disable:
+    # Too noisy / redundant with staticcheck
+    - structcheck
+    - varcheck
+    - deadcode
+
+    # Opinionated / churn-heavy
+    - gocyclo
+    - funlen
+    - lll
+    - wsl
+
+    # Overkill for most repos
+    - exhaustive
+    - exhaustivestruct
+    - tagliatelle
+    - nlreturn
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+  exclude-rules:
+    # Allow unused parameters in interfaces
+    - linters:
+        - revive
+      text: "unused-parameter"
+
+    # Allow blank imports in main packages (CLI)
+    - path: cmd/.*
+      linters:
+        - revive
+      text: "blank-imports"
+
+    # Test files can be more relaxed
+    - path: _test\.go
+      linters:
+        - errcheck
+        - revive
+        - bodyclose
+
+linters-settings:
+  revive:
+    rules:
+      - name: var-naming
+      - name: line-length-limit
+        arguments: [120]
+      - name: early-return
+      - name: unexported-return
+      - name: indent-error-flow
+      - name: unnecessary-stmt
+      - name: exported
+      - name: blank-imports
+      - name: context-as-argument
+
+  goimports:
+    local-prefixes: github.com/you/snapshot
+
+  govet:
+    enable-all: true
+    disable:
+      - fieldalignment # too noisy unless you're memory-tuning
+
